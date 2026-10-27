@@ -43,11 +43,11 @@
 <l>    endfor</l>
 <l>endfor</l>
 <c></c>
-<l>MachineX := [123.779, 132.711, 140.941, 123.616, 133.375, 140.174, 123.858, 132.338, 140.324]</l>
+<l>MachineX := [128.636, 139.636, 149.886, 129.297, 139.406, 149.388, 129.174, 139.537, 149.809]</l>
 <c></c>
-<l>MachineY := [44.574, 44.574, 44.574, 52.147, 52.147, 52.147, 59.993, 59.993, 59.993]</l>
+<l>MachineY := [45.204, 45.204, 45.204, 55.371, 55.371, 55.371, 65.371, 65.371, 65.371]</l>
 <c></c>
-<l>vector_to_hom_mat2d (NineRow,NineCol, MachineX, MachineY, HomMat2D)</l>
+<l>vector_to_hom_mat2d (NineCol,NineRow, MachineX, MachineY, HomMat2D)</l>
 <l>open_file ('C:/Users/20765/Desktop/九点标定', 'output_binary', FileHandle)</l>
 <c>*将仿射变换举证进行序列</c>
 <l>serialize_hom_mat2d (HomMat2D, SerializedItemHandle)</l>

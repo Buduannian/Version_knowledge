@@ -17,7 +17,7 @@ using System.Windows.Forms;
 using static MultiCardCS.MultiCardCS;
 using static System.Windows.Forms.AxHost;
 using H = HalconDotNet.HOperatorSet;
-
+using VisionNamespace;
 
 namespace movecard
 {
@@ -985,7 +985,7 @@ namespace movecard
         //进行点位映射
         private async void to_qpoint_Click(object sender, EventArgs e)
         {
-            await Task.Run(()=>point_mapping(372, 114));
+            await Task.Run(()=>point_mapping(37, 158));
         }
         //保存拍照位置
         private void button5_Click(object sender, EventArgs e)
@@ -1096,29 +1096,38 @@ namespace movecard
         //绘制图形
         private async void button10_Click(object sender, EventArgs e)
         {
-            HTuple hv_Row, hv_Col;
-            HOperatorSet.ReadTuple("C:/Users/20765/Desktop/sorted_row.tup", out hv_Row);
-            HOperatorSet.ReadTuple("C:/Users/20765/Desktop/sorted_col.tup", out hv_Col);
-
-            double[] rows = hv_Row.ToDArr();   // 行坐标（y 方向）
-            double[] cols = hv_Col.ToDArr();   // 列坐标（x 方向）
-            
-            hv_Row.Dispose();
-            hv_Col.Dispose();
-
-            if (rows.Length == 0)
-            {
-                MessageBox.Show("未检测到有效轮廓，请检查图像/阈值");
-                return;
-            }
+           
 
             // 3. 后台线程逐点运动，避免卡 UI
             await Task.Run(() =>
             {
+                HTuple hv_Row, hv_Col;
+                //HOperatorSet.ReadTuple("C:/Users/20765/Desktop/sorted_row.tup", out hv_Row);
+                //HOperatorSet.ReadTuple("C:/Users/20765/Desktop/sorted_col.tup", out hv_Col);
+                HDevelopExport leaf_xld = new HDevelopExport();
+                // 1. 只调用一次 action，保存返回的结果对象
+                var result = leaf_xld.action("C:/Users/20765/Desktop/leaf_xld.bmp.tif");
+
+                hv_Col = result.y;
+                hv_Row = result.x;
+
+
+                double[] rows = hv_Row.ToDArr();   // 行坐标（y 方向）
+                double[] cols = hv_Col.ToDArr();   // 列坐标（x 方向）
+
+                hv_Row.Dispose();
+                hv_Col.Dispose();
+
+                if (rows.Length == 0)
+                {
+                    MessageBox.Show("未检测到有效轮廓，请检查图像/阈值");
+                    return;
+                }
                 var path = new List<Point5D>();
                 HTuple drawqx = new HTuple(), drawqy = new HTuple();
                 for (int i = 0; i < rows.Length; i++)
                 {
+                    //H.AffineTransPoint2d(hv_HomMat2D1, xpos, ypos, out qx, out qy);
                     H.AffineTransPoint2d(hv_HomMat2D1, cols[i], rows[i], out drawqx, out drawqy);
                     path.Add(new Point5D { X = drawqx, Y = drawqy });
                 }// 记得先过仿射变换
@@ -1151,7 +1160,7 @@ namespace movecard
             card.GA_AxisOn(1);
             card.GA_AxisOn(2);
 
-            const double vel = 100, acc = 0.5;
+            const double vel = 600, acc = 0.2;
 
             foreach (var p in path)
             {
@@ -1165,6 +1174,38 @@ namespace movecard
             ret = card.GA_CrdData(1, 0, 0);
             ret = card.GA_CrdStart(1, 0);
             return WaitCoordRunFinish(iswait);
+        }
+        //控制轴运动九个点，获取机械坐标
+        private async void button11_Click(object sender, EventArgs e)
+        {
+            await Task.Run(Auto_Get_Points);
+        }
+        private void Auto_Get_Points()
+        {
+            i = 0;                                 // 每次进来都从 0 开始
+            Sava_Point();                          // 第 1 点（用户手动移到的位置）
+
+            double baseX = ExtractNumber(lbl_x_current_pos.Text);
+            double baseY = ExtractNumber(lbl_y_current_pos.Text);
+            const double step = 11.0;
+
+            for (int row = 0; row < 3; row++)
+            {
+                for (int col = 0; col < 3; col++)
+                {
+                    if (row == 0 && col == 0) continue;   // 第 1 点已存
+
+                    // ★ Z 型关键：奇数行把列翻转（2-col）
+                    int realCol = (row % 2 == 0) ? col : (2 - col);
+
+                    double tx = baseX + realCol * step;
+                    double ty = baseY + row * step;
+
+                    point_move(tx, ty);
+                    Thread.Sleep(100);
+                    Sava_Point();
+                }
+            }
         }
 
 
@@ -1191,15 +1232,19 @@ namespace movecard
         int i = 0;
         private void save_ninepoint_Click(object sender, EventArgs e)
         {
+            Sava_Point();
+        }
+        private void Sava_Point()
+        {
             if (i >= 9)
             {
                 MessageBox.Show("九点记录成功");
                 return;
             }
-            
+
             Row[i] = ExtractNumber(lbl_x_current_pos.Text);
             Col[i] = ExtractNumber(lbl_y_current_pos.Text);
-            
+
             i++;
             if (i == 9)
             {

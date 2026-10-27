@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hdevelop file_version="1.2" halcon_version="23.05.0.0">
+<procedure name="main">
+<interface/>
+<body>
+<l>read_image (Image, 'C:/Users/20765/Desktop/leaf_xld.bmp.tif')</l>
+<c></c>
+<l>emphasize (Image, ImageEmphasize, 7, 7, 1)</l>
+<l>threshold (ImageEmphasize, Regions, 0, 52)</l>
+<l>connection (Regions, ConnectedRegions)</l>
+<l>select_shape (ConnectedRegions, SelectedRegions, 'area', 'and', 559.7, 7898.01)</l>
+<l>select_shape (SelectedRegions, SelectedRegions1, ['area','row'], 'and', [559.7,161.66], [7898.01,265.02])</l>
+<c></c>
+<c>*提取骨线</c>
+<l>skeleton (SelectedRegions1, Skeleton)</l>
+<c>* 将骨架区域转为轮廓（使用 generalize1 模式避免长线断裂）</c>
+<l>gen_contours_skeleton_xld (Skeleton, Contours, 1, 'filter')</l>
+<c>*骨线平滑处理</c>
+<l>smooth_contours_xld (Contours, SmoothedContours, 5)</l>
+<l>select_shape_xld (SmoothedContours, SelectedXLD, 'contlength', 'and', 7.21, 500)</l>
+<c>* 连接端点相邻的轮廓，MaxDistAbs=10 是绝对距离阈值</c>
+<l>union_adjacent_contours_xld (SelectedXLD, UnionContours, 20, 1, 'attr_keep')</l>
+<c>* 将轮廓首尾相连，形成闭合轮廓</c>
+<l>close_contours_xld (UnionContours, ClosedContours)</l>
+<c>* 获取轮廓的行(Row, 即Y)和列(Col, 即X)坐标</c>
+<l>get_contour_xld (ClosedContours, Row, Col)</l>
+<c></c>
+<l>Count := |Row|</l>
+<l>MinCol := 9999999</l>
+<l>MinRow := 9999999</l>
+<l>StartIndex := 0</l>
+<c></c>
+<c>* 1. 寻找“左上角”起点的索引</c>
+<l>for i := 0 to Count - 1 by 1</l>
+<l>    if (Col[i] &lt; MinCol)</l>
+<c>        * 找到了更靠左的点</c>
+<l>        MinCol := Col[i]</l>
+<l>        MinRow := Row[i]</l>
+<l>        StartIndex := i</l>
+<l>    elseif (Col[i] == MinCol)</l>
+<c>        * 如果X坐标相同，找更靠上（Row更小）的点</c>
+<l>        if (Row[i] &lt; MinRow)</l>
+<l>            MinRow := Row[i]</l>
+<l>            StartIndex := i</l>
+<l>        endif</l>
+<l>    endif</l>
+<l>endfor</l>
+<c></c>
+<c>* 2. 将数组“旋转”，让该点成为起点</c>
+<l>Len := Count</l>
+<l>if (StartIndex &gt; 0)</l>
+<l>    SortedRow := [Row[StartIndex:Len-1], Row[0:StartIndex-1]]</l>
+<l>    SortedCol := [Col[StartIndex:Len-1], Col[0:StartIndex-1]]</l>
+<l>else</l>
+<l>    SortedRow := Row</l>
+<l>    SortedCol := Col</l>
+<l>endif</l>
+</body>
+<docu id="main">
+<parameters/>
+</docu>
+</procedure>
+</hdevelop>
