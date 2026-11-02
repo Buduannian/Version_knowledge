@@ -1,0 +1,344 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="packages\Costura.Fody.6.0.0\build\Costura.Fody.props" Condition="Exists('packages\Costura.Fody.6.0.0\build\Costura.Fody.props')" />
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{E909EDD4-C397-4ED8-AE6B-3EE622800C5B}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>JGVision</RootNamespace>
+    <AssemblyName>JGVision</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <Deterministic>true</Deterministic>
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">
+    <DebugSymbols>true</DebugSymbols>
+    <OutputPath>bin\x64\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <DebugType>full</DebugType>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>7.3</LangVersion>
+    <ErrorReport>prompt</ErrorReport>
+    <Prefer32Bit>true</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'">
+    <OutputPath>bin\x64\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <Optimize>true</Optimize>
+    <DebugType>pdbonly</DebugType>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>7.3</LangVersion>
+    <ErrorReport>prompt</ErrorReport>
+    <Prefer32Bit>true</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup>
+    <ApplicationIcon>Dll内嵌模块类\工控软件_128.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="CADImport, Version=15.2.0.62065, Culture=neutral, PublicKeyToken=843a79f1df6dd05c, processorArchitecture=MSIL">
+      <HintPath>packages\CAD.NET.15.2.0.62065\lib\net40\CADImport.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Costura, Version=6.0.0.0, Culture=neutral, PublicKeyToken=9919ef960d84173d, processorArchitecture=MSIL">
+      <HintPath>packages\Costura.Fody.6.0.0\lib\netstandard2.0\Costura.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="DogLock, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>costura-win-x64\DogLock.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="halcondotnet, Version=23.5.0.0, Culture=neutral, PublicKeyToken=4973bed59ddbf2b8, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>costura-win-x64\halcondotnet.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Microsoft.Office.Interop.Excel, Version=15.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Office.Interop.Excel.15.0.4795.1001\lib\net20\Microsoft.Office.Interop.Excel.dll</HintPath>
+      <EmbedInteropTypes>True</EmbedInteropTypes>
+    </Reference>
+    <Reference Include="MultiCardCLR, Version=1.0.9004.15501, Culture=neutral, processorArchitecture=AMD64">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>costura-win-x64\MultiCardCLR.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="MultiCardCS, Version=1.0.0.0, Culture=neutral, processorArchitecture=AMD64">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>costura-win-x64\MultiCardCS.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="netDxf, Version=2023.11.10.0, Culture=neutral, PublicKeyToken=618c63290969e781, processorArchitecture=MSIL">
+      <HintPath>packages\netDxf.2023.11.10\lib\net48\netDxf.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>packages\Newtonsoft.Json.13.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="NLog">
+      <HintPath>costura-win-x64\NLog.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="STILSensors, Version=3.8.6.967, Culture=neutral, PublicKeyToken=65d6c7efbb0a6ff1, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>costura-win-x64\STILSensors.dll</HintPath>
+    </Reference>
+    <Reference Include="SunnyUI, Version=3.1.2.1, Culture=neutral, processorArchitecture=MSIL">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="SunnyUI.Common, Version=3.1.2.0, Culture=neutral, PublicKeyToken=5a271fb7ba597231">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="SurPlusTime, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>costura-win-x64\SurPlusTime.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Data.SQLite, Version=1.0.113.0, Culture=neutral, PublicKeyToken=db937bc2d44ff139, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>costura-win-x64\System.Data.SQLite.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Design" />
+    <Reference Include="System.Management" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Deployment" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="PublicMethod.cs" />
+    <Compile Include="RegularExpression.cs" />
+    <Compile Include="入口类\Program.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="弹窗\CusMessageBox.cs" />
+    <Compile Include="弹窗\PopWindow.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="文件输出类\AppConfig.cs" />
+    <Compile Include="文件输出类\Csv.cs" />
+    <Compile Include="文件输出类\Excel.cs" />
+    <Compile Include="文件输出类\Fold.cs" />
+    <Compile Include="文件输出类\IniConfig.cs" />
+    <Compile Include="文件输出类\ReadWriteCsv.cs" />
+    <Compile Include="文件输出类\ReadWriteXML.cs" />
+    <Compile Include="文件输出类\SerialFile.cs" />
+    <Compile Include="文件输出类\Sqllite.cs" />
+    <Compile Include="文件输出类\XMLSerial.cs" />
+    <Compile Include="硬件类\MathlAlgorithm.cs" />
+    <Compile Include="硬件类\相机\CameraEnvironmental.cs" />
+    <Compile Include="自定义控件类\Combox添加Treeview\TreeComBox.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="自定义控件类\Combox添加Treeview\TreeComBox.Designer.cs">
+      <DependentUpon>TreeComBox.cs</DependentUpon>
+    </Compile>
+    <Compile Include="自定义控件类\Combox添加Treeview\TreeViewComboBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="自定义控件类\Test_Frm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="自定义控件类\Test_Frm.Designer.cs">
+      <DependentUpon>Test_Frm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="自定义控件类\控件折叠\CollapsiblePanel.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="自定义控件类\控件折叠\CollapsiblePanel.Designer.cs">
+      <DependentUpon>CollapsiblePanel.cs</DependentUpon>
+    </Compile>
+    <Compile Include="自定义控件类\自定义图像显示控件\HDraw.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="自定义控件类\自定义图像显示控件\HDraw.Designer.cs">
+      <DependentUpon>HDraw.cs</DependentUpon>
+    </Compile>
+    <Compile Include="硬件类\相机\Camera.cs" />
+    <Compile Include="硬件类\相机\CameraParamet.cs" />
+    <Compile Include="硬件类\相机\Camera_Frm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="硬件类\相机\Camera_Frm.Designer.cs">
+      <DependentUpon>Camera_Frm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="硬件类\相机\DaHengCamera.cs" />
+    <Compile Include="硬件类\相机\HikCamera_ETH.cs" />
+    <Compile Include="硬件类\相机\ImagingSource_USB.cs" />
+    <Compile Include="硬件类\运动板卡\CardEnvironmental .cs" />
+    <Compile Include="硬件类\运动板卡\ControlCard_Frm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="硬件类\运动板卡\ControlCard_Frm.Designer.cs">
+      <DependentUpon>ControlCard_Frm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="硬件类\运动板卡\MotorParaBase.cs" />
+    <Compile Include="硬件类\运动板卡\PackCardType.cs" />
+    <Compile Include="硬件类\运动板卡\博派\BoPaiPara.cs" />
+    <Compile Include="硬件类\运动板卡\博派\ETH_NEC_NLM.cs" />
+    <Compile Include="硬件类\运动板卡\雷赛\DMC2410.cs" />
+    <Compile Include="硬件类\运动板卡\MotorBase.cs" />
+    <Compile Include="硬件类\运动板卡\雷赛\LeiSaiPara.cs" />
+    <Compile Include="自定义控件类\ControlCollection.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="自定义控件类\自定义图像显示控件\HalconDIspImage.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="自定义控件类\自定义图像显示控件\HalconDIspImage.Designer.cs">
+      <DependentUpon>HalconDIspImage.cs</DependentUpon>
+    </Compile>
+    <Compile Include="逻辑模块类\伺服监控\MonitorBase.cs" />
+    <Compile Include="逻辑模块类\保存硬件参数\SaveCameraPara.cs" />
+    <Compile Include="逻辑模块类\保存硬件参数\SaveMotorCardPara.cs" />
+    <Compile Include="逻辑模块类\初始化硬件参数\initializationCameraPara.cs" />
+    <Compile Include="逻辑模块类\初始化硬件参数\InitializationMotorCardPara.cs" />
+    <EmbeddedResource Include="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <Compile Include="Properties\Resources.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+    <EmbeddedResource Include="弹窗\PopWindow.resx">
+      <DependentUpon>PopWindow.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="硬件类\相机\Camera_Frm.resx">
+      <DependentUpon>Camera_Frm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="硬件类\运动板卡\ControlCard_Frm.resx">
+      <DependentUpon>ControlCard_Frm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="自定义控件类\Combox添加Treeview\TreeComBox.resx">
+      <DependentUpon>TreeComBox.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="自定义控件类\Test_Frm.resx">
+      <DependentUpon>Test_Frm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="自定义控件类\控件折叠\CollapsiblePanel.resx">
+      <DependentUpon>CollapsiblePanel.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="自定义控件类\自定义图像显示控件\HalconDIspImage.resx">
+      <DependentUpon>HalconDIspImage.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="自定义控件类\自定义图像显示控件\HDraw.resx">
+      <DependentUpon>HDraw.cs</DependentUpon>
+    </EmbeddedResource>
+    <None Include="Dll内嵌模块类\FodyWeavers.xsd">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Dll内嵌模块类\packages.config" />
+    <None Include="NLog.config">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Include="主程序App配置类\packages.config" />
+    <None Include="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
+    <Compile Include="Properties\Settings.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+    </Compile>
+    <None Include="硬件类\运动板卡\博派\博派科技ETH_NEC_NLM运动控制卡用户手册V3.8.pdf" />
+    <None Include="硬件类\运动板卡\雷赛\DMC2410C-A_2410E用户使用手册.pdf" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="主程序App配置类\App.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Gerber类\" />
+    <Folder Include="逻辑模块类\IO监控\" />
+    <Folder Include="逻辑模块类\复位\" />
+    <Folder Include="逻辑模块类\安全保护\" />
+    <Folder Include="逻辑模块类\手动运动控制\" />
+    <Folder Include="逻辑模块类\自动运动控制\" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="costura-win-x64\NLog.dll" />
+    <EmbeddedResource Include="costura-win-x64\hAcqDirectShow.dll" />
+    <EmbeddedResource Include="costura-win-x64\hAcqGenICamTL.dll" />
+    <EmbeddedResource Include="costura-win-x64\hAcqGigEVision2.dll" />
+    <EmbeddedResource Include="costura-win-x64\hAcqUSB3Vision.dll" />
+    <EmbeddedResource Include="costura-win-x64\DLL_CHR.dll" />
+    <EmbeddedResource Include="costura-win-x64\clsercom.dll" />
+    <EmbeddedResource Include="costura-win-x64\CSTControllerDll.dll" />
+    <Content Include="costura-win-x64\HslCommunication.dll" />
+    <EmbeddedResource Include="costura-win-x64\netDxf.dll" />
+    <Content Include="costura-win-x64\STILSensors.dll" />
+    <Content Include="ResourceImage\保存图片.png" />
+    <Content Include="ResourceImage\全部删除.png" />
+    <Content Include="ResourceImage\删除一行.png" />
+    <Content Include="ResourceImage\打开图片.png" />
+    <Content Include="ResourceImage\插入一行.png" />
+    <Content Include="ResourceImage\放大镜01.png" />
+    <Content Include="ResourceImage\缩小放大.png" />
+    <Content Include="ResourceImage\适应屏01.png" />
+    <EmbeddedResource Include="costura-win-x64\DMC2410.dll" />
+    <Content Include="costura-win-x64\DogLock.dll" />
+    <Content Include="Dll内嵌模块类\工控软件_128.ico" />
+    <EmbeddedResource Include="costura-win-x64\hAcqMVision.dll" />
+    <EmbeddedResource Include="costura-win-x64\halcon.dll" />
+    <EmbeddedResource Include="costura-win-x64\halcondl.dll" />
+    <Content Include="costura-win-x64\halcondotnet.dll" />
+    <EmbeddedResource Include="costura-win-x64\halconxl.dll" />
+    <EmbeddedResource Include="costura-win-x64\hcanvas.dll" />
+    <EmbeddedResource Include="costura-win-x64\MultiCard.dll" />
+    <EmbeddedResource Include="costura-win-x64\MultiCardCLR.dll" />
+    <EmbeddedResource Include="costura-win-x64\MultiCardCS.dll" />
+    <Content Include="costura-win-x64\SQLite.Interop.dll" />
+    <EmbeddedResource Include="costura-win-x64\sqlite3.dll" />
+    <Content Include="costura-win-x64\SunnyUI.Common.dll" />
+    <Content Include="costura-win-x64\SunnyUI.dll" />
+    <Content Include="costura-win-x64\SurPlusTime.dll" />
+    <Content Include="costura-win-x64\System.Data.SQLite.dll" />
+    <Content Include="Dll内嵌模块类\FodyWeavers.xml" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Import Project="packages\Fody.6.9.2\build\Fody.targets" Condition="Exists('packages\Fody.6.9.2\build\Fody.targets')" />
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>这台计算机上缺少此项目引用的 NuGet 程序包。使用“NuGet 程序包还原”可下载这些程序包。有关更多信息，请参见 http://go.microsoft.com/fwlink/?LinkID=322105。缺少的文件是 {0}。</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('packages\Fody.6.9.2\build\Fody.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Fody.6.9.2\build\Fody.targets'))" />
+    <Error Condition="!Exists('packages\Costura.Fody.6.0.0\build\Costura.Fody.props')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Costura.Fody.6.0.0\build\Costura.Fody.props'))" />
+    <Error Condition="!Exists('packages\Costura.Fody.6.0.0\build\Costura.Fody.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Costura.Fody.6.0.0\build\Costura.Fody.targets'))" />
+  </Target>
+  <Import Project="packages\Costura.Fody.6.0.0\build\Costura.Fody.targets" Condition="Exists('packages\Costura.Fody.6.0.0\build\Costura.Fody.targets')" />
+</Project>

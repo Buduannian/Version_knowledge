@@ -1,0 +1,48 @@
+﻿<Weavers xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="FodyWeavers.xsd">
+	<Costura >
+		<Unmanaged64Assemblies>
+
+			BCL.Controls
+			BCL
+			BCL.SuperEdit
+			BCL.SuperScript
+			BCL.SuperScript.Engine
+			Dog_Lock
+			hAcqDirectShow
+			hAcqGenICamTL
+			hAcqGigEVision2
+			hAcqMindVision17_X64
+			hAcqMVision
+			halcon
+			halcondotnet
+			hcanvas
+			hdevenginedotnet
+			HslCommunication
+			Newtonsoft.Json
+			nmc_lib20
+			SQLite.Interop
+			sqlite3
+			SunnyUI.Common
+			SunnyUI
+			SurPlusTime
+			System.Data.SQLite
+			WeifenLuo.WinFormsUI.Docking
+			DogLock
+			DMC2410
+			MultiCard
+			MultiCardCLR
+			MultiCardCS
+			Costura
+			DLL_CHR
+			STILSensors
+			
+		</Unmanaged64Assemblies>
+
+
+		<Unmanaged32Assemblies>
+
+
+		</Unmanaged32Assemblies>
+
+	</Costura >
+</Weavers>
