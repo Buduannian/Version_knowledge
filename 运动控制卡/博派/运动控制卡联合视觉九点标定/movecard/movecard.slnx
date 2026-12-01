@@ -3,7 +3,15 @@
     <Platform Name="Any CPU" />
     <Platform Name="x64" />
   </Configurations>
+  <Folder Name="/tests/">
+    <Project Path="tests/MoveCard.Tests/MoveCard.Tests.csproj">
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
+  </Folder>
   <Project Path="movecard/movecard.csproj" Id="44a108e4-db00-4a61-add0-3342e54de875">
-    <Platform Solution="*|x64" Project="x64" />
+    <!-- app 只支持 x64：即使 VS 活动平台是 Any CPU，也按 x64 构建 -->
+    <Platform Solution="*|Any CPU" Project="x64" />
+    <Platform Solution="Debug|x64" Project="ARM64" />
+    <Platform Solution="Release|x64" Project="x64" />
   </Project>
 </Solution>

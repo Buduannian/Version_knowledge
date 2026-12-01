@@ -1,0 +1,38 @@
+﻿<Window x:Class="Popup控件.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Popup控件"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800">
+    <StackPanel>
+        <TextBlock x:Name="txt" Height="100">学习上位机，
+            <Run MouseEnter="Run_MouseEnter" Text="请看这这里" TextDecorations="Underline"></Run>
+        </TextBlock>
+
+         <!--设置pop弹窗-->
+        <Popup x:Name="pop" Height="auto"
+               StaysOpen="False" Placement="Mouse"
+               AllowsTransparency="False"
+               PopupAnimation="Scroll"
+               >
+            <Border BorderBrush="Beige" BorderThickness="1" Background="AliceBlue">
+                <TextBlock>
+                    跟多学习资料，点击
+                    <Hyperlink Click="Hyperlink_Click" NavigateUri="https://chat.deepseek.com/">这里</Hyperlink>
+                </TextBlock>
+            </Border>
+        </Popup>
+        <StackPanel Height="500">
+            <TextBox x:Name="txtCard" GotFocus="txtCard_GotFocus" LostFocus="txtCard_LostFocus" Width="500"></TextBox>
+            <Popup Width="{Binding ElementName=txtCard,Path=ActualWidth}" x:Name="popRemark" Placement="Bottom" PlacementTarget="{Binding ElementName=txtCard}">
+                <StackPanel>
+                    <TextBox>说明1：身份证后8位数字</TextBox>
+                    <TextBox>说明2：最后一位为数字或者X</TextBox>
+                </StackPanel>
+            </Popup>
+        </StackPanel>
+        
+    </StackPanel>
+</Window>

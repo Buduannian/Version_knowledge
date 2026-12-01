@@ -1,10 +1,7 @@
-﻿using HalconDotNet;
-using MultiCardCS;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
-using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
@@ -14,73 +11,132 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using static MultiCardCS.MultiCardCS;
-using static System.Windows.Forms.AxHost;
-using H = HalconDotNet.HOperatorSet;
-using VisionNamespace;
+using movecard.Application;
+using movecard.Application.Contracts;
+using movecard.Application.Ports;
+using movecard.Domain.Calibration;
+using movecard.Domain.Errors;
+using movecard.Domain.Motion;
+using movecard.Domain.Programs;
+using WinFormsApplication = System.Windows.Forms.Application;
 
 namespace movecard
 {
     public partial class Form1 : Form
     {
-        MultiCardCS.MultiCardCS card = new MultiCardCS.MultiCardCS();
-        int ret = 0;
-        //提取轴号
-        int axis = 0;
-
-        int val1 = 0;
-        int val2 = 0;
-        int val3 = 0;
-
-        HTuple FileHandle1 = new HTuple(), SerializedItemHandle2=new HTuple();
-        HTuple hv_FileHandle1 = new HTuple(), hv_HomMat2D1 = new HTuple(), hv_SerializedItemHandle2=new HTuple();
-        HTuple qx =new HTuple(),qy=new HTuple();
-        
-
-        public struct Point5D
-        {
-            public double X;
-            public double Y;
-            public double Z;
-            public double R;
-            public double W;
-            public double U;
-            public double Xcent;
-            public double Ycent;
-
-        }
+        private AppSettings settings;
+        private MotionService motion;
+        private CalibrationService calibration;
+        private DrawingService drawing;
+        private CalibrationImportService calibrationImport;
+        private ICalibrationStore legacyCalibrationStore;
+        private System.Windows.Forms.Timer uiTimer;
+        private volatile bool closing;
+        // 旧插补参数：50 pulse/ms、0.5 pulse/ms²（按 Exact 换算后的业务单位）
+        private static readonly MotionSpeed GridSpeed = new MotionSpeed(31.25, 312.5);
+        // 旧绘制参数：600 pulse/ms、0.2 pulse/ms²
+        private static readonly MotionSpeed DrawSpeed = new MotionSpeed(375, 125);
 
         public Form1()
         {
             InitializeComponent();
+            this.FormClosing += Form1_FormClosing;
         }
 
-        private async void Form1_Load(object sender, EventArgs e)
+        /// <summary>组合根在 Program.cs 中完成，窗体只接收已装配好的服务。</summary>
+        internal void Initialize(
+            AppSettings appSettings,
+            MotionService motionService,
+            CalibrationService calibrationService,
+            DrawingService drawingService,
+            CalibrationImportService calibrationImportService,
+            ICalibrationStore legacyStore)
         {
+            settings = appSettings;
+            motion = motionService;
+            calibration = calibrationService;
+            drawing = drawingService;
+            calibrationImport = calibrationImportService;
+            legacyCalibrationStore = legacyStore;
+        }
+
+        private void Form1_Load(object sender, EventArgs e)
+        {
+            if (motion == null)
+                return;
 
             Thread thread = new Thread(monitor);
             thread.IsBackground = true;
             thread.Start();
 
+            uiTimer = new System.Windows.Forms.Timer { Interval = 200 };
+            uiTimer.Tick += (s, args) => UpdateButtonStates();
+            uiTimer.Start();
+        }
 
+        private void Form1_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            closing = true;
+
+            if (uiTimer != null)
+                uiTimer.Stop();
+
+            try
+            {
+                if (motion != null)
+                    motion.Dispose();
+            }
+            catch
+            {
+                // 退出阶段不再抛异常
+            }
+        }
+
+        private void UpdateButtonStates()
+        {
+            if (motion == null)
+                return;
+
+            MotionState state = motion.State;
+            bool idle = state == MotionState.Idle;
+            bool canJog = state == MotionState.Idle || state == MotionState.Jogging;
+            bool open = state != MotionState.Closed;
+
+            x1_left.Enabled = canJog;
+            x1_right.Enabled = canJog;
+            y2_up.Enabled = canJog;
+            y2_down.Enabled = canJog;
+            z3_up.Enabled = canJog;
+            z3_down.Enabled = canJog;
+
+            button1.Enabled = idle;
+            button2.Enabled = idle;
+            button3.Enabled = idle;
+            button4.Enabled = idle;
+
+            bt_start.Enabled = idle;
+            button9.Enabled = idle;
+            button10.Enabled = idle;
+            button11.Enabled = idle;
+            to_qpoint.Enabled = idle;
+            solve_calibration.Enabled = idle && i >= 9;
+
+            button7.Enabled = state == MotionState.Closed;
+            button8.Enabled = open;
+            bt_stop.Enabled = open;
         }
 
         private void button7_Click(object sender, EventArgs e)
         {
-
-            ret = card.GA_Open(1, "192.168.0.2", 9000, "192.168.0.1", 9000);
-
-            if (ret == 0)
+            try
             {
+                motion.Open(settings.Card, settings.Axes);
                 MessageBox.Show("板卡打开成功");
             }
-            else
+            catch (Exception)
             {
                 MessageBox.Show("板卡打开失败");
             }
-            ret += card.GA_Reset();
-            InitLimits();
-
         }
 
         private void button8_Click(object sender, EventArgs e)
@@ -89,152 +145,98 @@ namespace movecard
         }
         private void close_card()
         {
-            ret = card.GA_Close();
-            if (ret == 0)
+            try
             {
+                motion.Close();
                 MessageBox.Show("板卡关闭成功");
             }
-            else
+            catch (Exception)
             {
                 MessageBox.Show("板卡关闭失败");
             }
         }
-        private void InitLimits()
-        {
-            int ret = 0;
-
-            // 假设：X0接正限位，X1接负限位（需根据实际接线修改）
-            // 1. 设置轴1正限位映射（通用输入IO，主卡0，X0对应索引0）
-            ret = card.GA_SetHardLimP(1, 1, 0, 1);
-            if (ret != 0) MessageBox.Show("正限位映射失败");
-
-            // 2. 设置轴1负限位映射（通用输入IO，主卡0，X1对应索引1）
-            ret = card.GA_SetHardLimN(1, 1, 0, 0);
-            if (ret != 0) MessageBox.Show("负限位映射失败");
-
-            // 3. 设置轴1限位触发电平 (假设使用常开NO传感器)
-            // 参数：轴号, 正限位电平(0常开/1常闭), 负限位电平(0常开/1常闭)
-            ret = card.GA_SetLmtSnsSingle(1, 0, 0);
-
-            // 如果您的传感器是常闭(NC)，请改为：
-            // ret = card.GA_SetLmtSnsSingle(1, 1, 1);
-
-            // 4. 启用轴1的硬限位（-1表示正负限位同时启用）
-            ret = card.GA_LmtsOn(1, -1);
-            if (ret != 0) MessageBox.Show("硬限位使能失败");
-
-            //Y
-            ret = card.GA_SetHardLimP(2, 1, 0, 3);
-            ret = card.GA_SetHardLimN(2, 1, 0, 2);
-            ret = card.GA_SetLmtSnsSingle(2, 0, 0);
-            ret = card.GA_LmtsOn(2, -1); //正负都有效
-
-            //Z
-            ret = card.GA_SetHardLimP(3, 1, 0, 5);
-            ret = card.GA_SetHardLimN(3, 1, 0, 4);
-            ret = card.GA_SetLmtSnsSingle(3, 0, 0);
-            ret = card.GA_LmtsOn(3, -1);
-
-
-            ret += card.GA_StepSns(6); //反向脉冲
-
-            //常开设置低电平回原状态
-            ret += card.GA_HomeSns(0);
-
-            //建立坐标系
-            Create_xyz();
-        }
+        // M3e：限位配置已迁至 GoogolMotionController.Open（ConfigureLimits）
 
         private async void Jog_move(object sender, MouseEventArgs e)
         {
-            Button bt = new Button();
-            bt = sender as Button;
+            Button button = sender as Button;
+            if (button == null || motion == null)
+                return;
 
-            await Task.Run(() =>
+            int axisNo = ParseAxisFromName(button.Name);
+            if (axisNo == 0)
+                return;
+
+            // 与迁移前一致：left / y2_down / z3_up 为负方向；200 pulse/ms 对应 125 mm/s
+            double velocityMmPerSec = IsNegativeJogButton(button.Name) ? -125.0 : 125.0;
+
+            try
             {
-                move(bt.Name);
-            });
-
-
+                await Task.Run(() => motion.StartJog(axisNo, velocityMmPerSec));
+            }
+            catch
+            {
+                // 与迁移前一致：点动失败不弹窗
+            }
         }
 
         private void Jog_stop(object sender, MouseEventArgs e)
         {
-            ret += card.GA_Stop(15, 15);
+            if (motion == null)
+                return;
+
+            try
+            {
+                motion.Stop();
+            }
+            catch
+            {
+                // 与迁移前一致：停止失败不弹窗
+            }
         }
 
-        //运动方法
-        private void move(string name)
+        private static int ParseAxisFromName(string name)
         {
-            //提取数字
-
             foreach (char c in name)
             {
                 if (char.IsDigit(c))
-                {
-                    axis = c - '0';
-                    break;
-                }
-            }
-            if (axis == 0)
-            {
-
-                return;
+                    return c - '0';
             }
 
-            double vel = 0;
-            if (name.Contains("left") || name.Contains("y2_down") || name.Contains("z3_up"))
-                vel = -200;
-            else if (name.Contains("right") || name.Contains("y2_up") || name.Contains("z3_down"))
-                vel = 200;
+            return 0;
+        }
 
-
-            TJogPrm tjp = new TJogPrm();
-            tjp.dSmooth = 0;
-            tjp.dAcc = 0.5;
-            tjp.dDec = 0.5;
-
-            ret += card.GA_PrfJog((short)axis);
-            ret += card.GA_AxisOn((short)axis);
-            ret += card.GA_SetJogPrm((short)axis, ref tjp);
-            ret += card.GA_SetVel((short)axis, vel);
-            ret += card.GA_Update(1 << axis - 1);
-
-
-
+        private static bool IsNegativeJogButton(string name)
+        {
+            return name.Contains("left") || name.Contains("y2_down") || name.Contains("z3_up");
         }
 
         private void monitor()
         {
-
-            //获取是他的实时规划位置和规划速度
-            double px = 0, py = 0, pz = 0;
-            double vx = 0, vy = 0, vz = 0;
-            int clock = 0;
-
-            while (true)
+            while (!closing)
             {
                 try
                 {
-                    card.GA_GetPrfPos(1, ref px, 1, ref clock);
-                    card.GA_GetPrfVel(1, ref vx, 1, ref clock);
-                    card.GA_GetPrfPos(2, ref py, 1, ref clock);
-                    card.GA_GetPrfVel(2, ref vy, 1, ref clock);
-                    card.GA_GetPrfPos(3, ref pz, 1, ref clock);
-                    card.GA_GetPrfVel(3, ref vz, 1, ref clock);
-
-                    // 三个标签用一次 BeginInvoke 批量更新，减少 UI 线程压力
-                    this.BeginInvoke(new Action(() =>
+                    if (motion != null)
                     {
-                        lbl_x_current_pos.Text = Math.Round(PulseConvertMm(px), 3).ToString();
-                        lbl_x_current_speed.Text = Math.Round(MmPerSConvertPulsePerMS(vx), 3).ToString();
+                        MotionStatus status = motion.GetStatus();
+                        AxisStatus ax = status.GetAxis(1);
+                        AxisStatus ay = status.GetAxis(2);
+                        AxisStatus az = status.GetAxis(3);
 
-                        lbl_y_current_pos.Text = Math.Round(PulseConvertMm(py), 3).ToString();
-                        lbl_y_current_speed.Text = Math.Round(MmPerSConvertPulsePerMS(vy), 3).ToString();
+                        // 三个标签用一次 BeginInvoke 批量更新，减少 UI 线程压力
+                        this.BeginInvoke(new Action(() =>
+                        {
+                            lbl_x_current_pos.Text = Math.Round(ax.PositionMm, 3).ToString();
+                            lbl_x_current_speed.Text = Math.Round(ax.VelocityMmPerSec, 3).ToString();
 
-                        lbl_z_current_pos.Text = Math.Round(PulseConvertMm(pz), 3).ToString();
-                        lbl_z_current_speed.Text = Math.Round(MmPerSConvertPulsePerMS(vz), 3).ToString();
-                    }));
+                            lbl_y_current_pos.Text = Math.Round(ay.PositionMm, 3).ToString();
+                            lbl_y_current_speed.Text = Math.Round(ay.VelocityMmPerSec, 3).ToString();
+
+                            lbl_z_current_pos.Text = Math.Round(az.PositionMm, 3).ToString();
+                            lbl_z_current_speed.Text = Math.Round(az.VelocityMmPerSec, 3).ToString();
+                        }));
+                    }
                 }
                 catch { /* 板卡没开时忽略 */ }
 
@@ -243,252 +245,62 @@ namespace movecard
 
         }
 
-        protected double PulseConvertMm(double pulse, double daocheng = 4, double perpulse = 6400)
-        {
-            double equivalent = Math.Round((daocheng) / perpulse, 5);
-            double distance = Math.Round((pulse * equivalent), 5);
-            return distance;
-        }
-
-        protected double MmPerSConvertPulsePerMS(double mm, double daocheng = 4, double perpulse = 6400)
-        {
-            double equivalent = Math.Round((daocheng) / perpulse, 5);
-            double Rate = Math.Pow(10, 3);
-            return Convert.ToDouble(Math.Round(mm / equivalent / Rate, 5));
-        }
-
-
         private async void button1_Click(object sender, EventArgs e)
         {
             button1.Enabled = false;
             try
             {
-                await Task.Run(() =>
-                {
-
-                    for (int i = 1; i <= 3; i++)
-                    {
-                        Task.Run(() => homeSmart(i));
-                        Thread.Sleep(100);
-                    }
-
-
-                });
+                // M4：三轴回原由 MotionService 统一调度；按钮保持禁用直到全部完成（安全性改进）
+                await Task.Run(() => HomeAllSafelyAsync());
             }
             finally
             {
                 button1.Enabled = true;
             }
-
-
-
         }
-        //创建坐标系
-        private void Create_xyz()
+
+        private async Task HomeAllSafelyAsync()
         {
-            TCrdPrm crdPrm;
-            crdPrm.dimension = 3;//三维坐标
+            if (motion == null)
+                return;
 
-            crdPrm.profile = new short[32];//建立xyz轴的映射关系
-            crdPrm.profile[0] = 1;//x轴
-            crdPrm.profile[1] = 2;//y轴
-            crdPrm.profile[2] = 3;//z轴
-
-            crdPrm.synVelMax = 100;//最大合成速度100脉冲/毫秒
-            crdPrm.synAccMax = 0.2;//最大合成加速度0.2脉冲/毫秒^2
-
-            crdPrm.evenTime = 0;//最小匀速时间固定为0
-
-
-            crdPrm.setOriginFlag = 1; //用户指定原点位置1
-
-            crdPrm.originPos = new int[32];//用户指定原点位置
-            crdPrm.originPos[0] = 0;
-            crdPrm.originPos[1] = 0;
-            crdPrm.originPos[2] = 0;
-
-            ret = card.GA_SetCrdPrm(1, ref crdPrm);//建立坐标系
-        }
-
-        private void homeSmart(int axis)
-        {
-            card.GA_HomeStop((short)axis);
-            //在原点上
-            if (is_home(axis))
+            try
             {
-                home_move(axis, 80, 12800);
+                await motion.HomeAllAsync(new[] { 1, 2, 3 });
             }
-            //在负限位
-            else if (is_homeN(axis))
+            catch
             {
-                home_move(axis, 80, 25000);
+                // 与迁移前一致：回原失败不弹窗
             }
-            //在正限位
-            else if (is_homeP(axis))
-            {
-                home_move(axis, 80, -96000);
-            }
-            //在之间
-            else
-            {
-                home_move(axis, 80, -100000);
-                if (is_homeN(axis))
-                {
-                    card.GA_Stop(0X0001 << (axis - 1), 0X0001 << (axis - 1));
-                    home_move(axis, 80, 25000);
-                }
-                else if (is_home(axis))
-                {
-                    card.GA_Stop(0X0001 << (axis - 1), 0X0001 << (axis - 1));
-                    home_move(axis, 80, 12800);
-                }
-            }
-
-            //开始回原
-            ret = card.GA_HomeStart((short)axis); //启动轴回零
-            WaitHomeStsFish((short)axis);//等待回原完成
-            short count = 0;
-            card.GA_ZeroPos(3, count);
         }
-        private bool WaitHomeStsFish(short axisname, int outtime = 3)
-        {
-            short nStatus = 0;
-            short nAxisNum = (short)axisname;
-            Stopwatch sw = new Stopwatch();
-            sw.Restart();
-            do
-            {
-                card.GA_HomeGetSts(nAxisNum, ref nStatus);
-                var bovertm = sw.ElapsedMilliseconds > outtime * 1000;
-                if (bovertm)
-                {
-                    sw.Stop();
-                    return false;
-                }
-                if (stop) { EmergencyStop(); return false; }
-            }
-            while (nStatus != 2);
-            sw.Stop();
-            return true;
-        }
-
-        private bool home_move(int axis, int vel, int pos)
-        {
-            short axis_temp = (short)axis;
-            card.GA_AxisOn(axis_temp);
-            TTrapPrm TrapPrm;
-            TrapPrm.acc = 0.5;//设置点位运动加速度为 0.5 脉冲/毫秒^2
-            TrapPrm.dec = 0.5;//设置点位运动减速度为 0.5 脉冲/毫秒^2
-            TrapPrm.velStart = 0;//设置点位运动起始速度为 0 脉冲/毫秒
-            TrapPrm.smoothTime = 0;//设置点位运动平滑时间为 0
-            ret += card.GA_PrfTrap(axis_temp);
-            ret += card.GA_SetTrapPrm(axis_temp, ref TrapPrm);
-            ret += card.GA_SetVel(axis_temp, vel);
-
-            double dprfpos = 0;
-            int clock = 0;
-            ret += card.GA_GetPrfPos(axis_temp, ref dprfpos, 1, ref clock);
-            ret += card.GA_SetPos(axis_temp, (int)dprfpos + pos);
-
-
-            ret += card.GA_Update((1 << (axis_temp - 1)));
-
-            WaitMotorRunFish(axis_temp); //等待回原
-            if (ret == 0) return true;
-            else return false;
-
-        }
-        bool stop = false;//停止信号
-        private bool WaitMotorRunFish(int axis_name, int outtime = 100)
-        {
-            int axisstatus = 0;
-            int clock = 0;
-            short index = (short)axis_name;
-            Stopwatch sw = new Stopwatch();
-            sw.Restart();
-            do
-            {
-                card.GA_GetSts(index, ref axisstatus, 1, ref clock);
-                var bovertm = sw.ElapsedMilliseconds > outtime * 1000;
-                if (bovertm)
-                {
-                    sw.Stop();
-                    return false;
-                }
-                if (stop) { EmergencyStop(); return false; }
-            }
-            while ((axisstatus & MultiCardCS.MultiCardCS.AXIS_STATUS_ARRIVE) == 0);
-            sw.Stop();
-            return true;
-        }
-        public void EmergencyStop()
-        {
-            //MC_Stop停止一个或多个轴的规划运动，停止坐标系运动
-            stop = true;
-            card.GA_Stop(0XFFFFF, 0XFFFFF);//停止所有轴
-            Thread.Sleep(1000);
-            stop = false;
-        }
-        int val = 0;
-        private bool is_home(int axis)
-        {
-            int val = 0;
-            ret = card.GA_GetDiRaw(3, ref val);
-            int temp = (int)Math.Pow(2, axis - 1);
-            if ((temp & val) != 0)
-            {
-                return true;
-            }
-
-            return false;
-        }
-        private bool is_homeP(int axis)//正限位
-        {
-            int val = 0;
-            ret = card.GA_GetDiRaw(0, ref val);
-            int temp = (int)Math.Pow(2, axis - 1);
-            if ((temp & val) != 0)
-            {
-                return true;
-            }
-
-            return false;
-        }
-        private bool is_homeN(int axis)//负限位
-        {
-            int val = 0;
-            ret = card.GA_GetDiRaw(1, ref val);
-            int temp = (int)Math.Pow(2, axis - 1);
-            if ((temp & val) != 0)
-            {
-                return true;
-            }
-
-            return false;
-        }
-
         private async void button3_Click(object sender, EventArgs e)
         {
-            await Task.Run(() =>
-            {
-                homeSmart(1);
-            });
+            await Task.Run(() => HomeAxisSafelyAsync(1));
         }
 
         private async void button4_Click(object sender, EventArgs e)
         {
-            await Task.Run(() =>
-            {
-                homeSmart(2);
-            });
+            await Task.Run(() => HomeAxisSafelyAsync(2));
         }
 
         private async void button2_Click(object sender, EventArgs e)
         {
-            await Task.Run(() =>
+            await Task.Run(() => HomeAxisSafelyAsync(3));
+        }
+
+        private async Task HomeAxisSafelyAsync(int axisNo)
+        {
+            if (motion == null)
+                return;
+
+            try
             {
-                homeSmart(3);
-            });
+                await motion.HomeAsync(axisNo);
+            }
+            catch
+            {
+                // 与迁移前一致：回原失败不弹窗
+            }
         }
         //添加行
         private void add_row_Click(object sender, EventArgs e)
@@ -649,335 +461,84 @@ namespace movecard
         ManualResetEvent pause = new ManualResetEvent(true);
         private void Run()
         {
-            int loop =0;
-            //定义一个电集合
-            List<Point5D> points = new List<Point5D>();
-            //遍历data数据集
-            foreach(DataGridViewRow item in dataGridView1.Rows)
+            int loop = 0;
+
+            // 遍历 data 数据集
+            foreach (DataGridViewRow item in dataGridView1.Rows)
             {
-                if(interplation_stop) return;
-                points.Clear();
+                if (interplation_stop) return;
 
                 string typeStr = item.Cells[1].Value?.ToString();
+                MotionSegment segment = null;
 
-                ////把点位添加到集合中去
                 if (typeStr == "直线插补")
                 {
                     dataGridView1.Rows[loop].Selected = false;
-                    
-                    // 解析点1
+
                     double.TryParse(item.Cells[2].Value?.ToString(), out double x1);
                     double.TryParse(item.Cells[3].Value?.ToString(), out double y1);
-                    Point5D p1 = new Point5D { X = x1, Y = y1 };
-                    points.Add(p1);
-
-                    // 解析点2
                     double.TryParse(item.Cells[4].Value?.ToString(), out double x2);
                     double.TryParse(item.Cells[5].Value?.ToString(), out double y2);
-                    Point5D p2 = new Point5D { X = x2, Y = y2 };
-                    points.Add(p2);
 
+                    segment = new MotionSegment(
+                        SegmentKind.Line,
+                        new MachinePoint(x1, y1),
+                        new MachinePoint(x2, y2));
                 }
                 else if (typeStr == "圆弧插补")
                 {
                     dataGridView1.Rows[loop].Selected = false;
-                    //把点位添加到集合中去
-                    // 解析点1
+
                     double.TryParse(item.Cells[2].Value?.ToString(), out double x1);
                     double.TryParse(item.Cells[3].Value?.ToString(), out double y1);
-                    Point5D p1 = new Point5D { X = x1, Y = y1 };
-                    points.Add(p1);
-
-                    // 解析点2
                     double.TryParse(item.Cells[4].Value?.ToString(), out double x2);
                     double.TryParse(item.Cells[5].Value?.ToString(), out double y2);
-                    Point5D p2 = new Point5D { X = x2, Y = y2 };
-                    points.Add(p2);
-
-                    // 解析点3
                     double.TryParse(item.Cells[6].Value?.ToString(), out double x3);
                     double.TryParse(item.Cells[7].Value?.ToString(), out double y3);
-                    Point5D p3 = new Point5D { X = x3, Y = y3 };
-                    points.Add(p3);
+
+                    segment = new MotionSegment(
+                        SegmentKind.Arc,
+                        new MachinePoint(x1, y1),
+                        new MachinePoint(x3, y3),
+                        new MachinePoint(x2, y2));
                 }
+
                 dataGridView1.Rows[loop == 0 ? loop : loop - 1].DefaultCellStyle.BackColor = Color.White;
                 dataGridView1.Rows[loop].DefaultCellStyle.BackColor = Color.Red;
                 loop++;
-                pause.WaitOne();//暂停一下
-                //执行插补运动
-                if (typeStr == "直线插补")
+                pause.WaitOne();
+
+                if (segment == null)
+                    continue;
+
+                try
                 {
-                    pause.WaitOne();
-
-                    //先运动z轴位置
-                    double.TryParse(item.Cells[8].Value?.ToString(), out double z);
-                    //home_move(3, 50, (int)MmConvertPulse(z));
-
-                    //执行xy轴插补运动
-                    LineInterpolation(points, true);
-                    pause.WaitOne();
-
+                    if (motion != null)
+                    {
+                        motion.RunPathAsync(new[] { segment }, GridSpeed)
+                            .GetAwaiter()
+                            .GetResult();
+                    }
                 }
-                else if(typeStr == "圆弧插补")
+                catch (Exception ex)
                 {
-                    pause.WaitOne();
-
-                    //先运动z轴位置
-                    double.TryParse(item.Cells[8].Value?.ToString(), out double z);
-                    //home_move(3, 50, (int)MmConvertPulse(z));
-
-                    //直线返回原点
-                    //back_arc(points, true);
-                    //执行xy轴插补运动
-                    ArcInterpolation(points, true);
-                    pause.WaitOne();
-
+                    this.BeginInvoke(new Action(() => MessageBox.Show(ex.Message)));
                 }
             }
         }
-        private bool back_arc(List<Point5D> points, bool iswait = false)
-        {
-            //清除插补数据
-            Create_xyz();
-            ret = card.GA_CrdClear(1, 0);
-            int segNum = 0;
-
-            card.GA_AxisOn(1);
-            card.GA_AxisOn(2);
-            //两轴直线插补
-
-            double vel = 50;
-            double acc = 0.5;
-
-            ret = card.GA_LnXY(1, (int)MmConvertPulse(points[2].X), (int)MmConvertPulse(points[2].Y), vel, acc, 0, 0, segNum);
-            segNum++;
-            ret = card.GA_LnXY(1, (int)MmConvertPulse(points[0].X), (int)MmConvertPulse(points[0].Y), vel, acc, 0, 0, segNum);
-            segNum++;
-
-            //将数据全部压入
-            ret = card.GA_CrdData(1, 0, 0);
-            ret = card.GA_CrdStart(1, 0);
-
-            bool ret1 = false;
-            ret1 = WaitCoordRunFinish(iswait);
-            if (ret1 == true) return true;
-            else return false;
-        }
-        private bool LineInterpolation(List<Point5D> points,bool iswait=false)
-        {
-            //清除插补数据
-            Create_xyz();
-            ret = card.GA_CrdClear(1, 0);
-            int segNum = 0;
-
-            card.GA_AxisOn(1);
-            card.GA_AxisOn(2);
-            //两轴直线插补
-
-            foreach (Point5D point in points)
-                {
-                    double vel = 50;
-                    double acc = 0.5;
-                int pulse_x = (int)MmConvertPulse(point.X);
-                int pulse_y = (int)MmConvertPulse(point.Y);
-
-
-                    ret = card.GA_LnXY(1,pulse_x,pulse_y,vel,acc,0,0,segNum);
-                    segNum++;
-                }
-
-            //将数据全部压入
-            ret = card.GA_CrdData(1, 0, 0);
-            ret = card.GA_CrdStart(1, 0);
-
-            bool ret1 = false;
-            ret1 = WaitCoordRunFinish(iswait);
-            if (ret1 == true) return true;
-            else return false;
-        }
-
-        private bool ArcInterpolation(List<Point5D> points, bool iswait = false)
-        {
-            // ===== 1. 读取当前位置，判断从哪头开始画弧 =====
-            double curX = 0, curY = 0;
-            int pclock = 0;
-            card.GA_GetPrfPos(1, ref curX, 1, ref pclock);
-            card.GA_GetPrfPos(2, ref curY, 1, ref pclock);
-            double curXmm = PulseConvertMm(curX);
-            double curYmm = PulseConvertMm(curY);
-
-            // 计算当前点到 P0 和 P2 的距离
-            double distToP0 = Math.Sqrt(Math.Pow(curXmm - points[0].X, 2) + Math.Pow(curYmm - points[0].Y, 2));
-            double distToP2 = Math.Sqrt(Math.Pow(curXmm - points[2].X, 2) + Math.Pow(curYmm - points[2].Y, 2));
-
-            Point5D startPt, midPt, endPt;
-
-            // 容差设为 0.2mm
-            if (distToP0 < 0.2)
-            {
-                // 情况A：当前在 P0，正向走 P0 -> P1 -> P2
-                startPt = points[0];
-                midPt = points[1];
-                endPt = points[2];
-            }
-            else if (distToP2 < 0.2)
-            {
-                // 情况B：当前在 P2，反向走 P2 -> P1 -> P0
-                startPt = points[2];
-                midPt = points[1];
-                endPt = points[0];
-            }
-            else
-            {
-                // 情况C：当前位置不在两端，先直线走到比较近的那个点
-                Point5D targetPt = (distToP0 < distToP2) ? points[0] : points[2];
-                List<Point5D> targetList = new List<Point5D> { targetPt };
-
-                if (!LineInterpolation(targetList, true))
-                    return false;
-
-                // 走到之后，重新分配起点和终点
-                if (targetPt.X == points[0].X && targetPt.Y == points[0].Y)
-                {
-                    startPt = points[0];
-                    midPt = points[1];
-                    endPt = points[2];
-                }
-                else
-                {
-                    startPt = points[2];
-                    midPt = points[1];
-                    endPt = points[0];
-                }
-            }
-
-            // ===== 2. 计算圆心与方向 =====
-            // 圆心由三点决定，顺序无所谓
-            var xy = CalculateCircleCenter(points[0].X, points[0].Y, points[1].X, points[1].Y, points[2].X, points[2].Y);
-
-            // 动态叉积：向量 (中-起) 和 (终-起)
-            double cross = (midPt.X - startPt.X) * (endPt.Y - startPt.Y)
-                         - (midPt.Y - startPt.Y) * (endPt.X - startPt.X);
-
-            if (Math.Abs(cross) < 1e-9)
-            {
-                this.BeginInvoke(new Action(() => MessageBox.Show("三点共线，无法圆弧插补")));
-                return false;
-            }
-
-            // 0/1 方向根据你之前的实测结果保持不变
-            short circleDir = cross > 0 ? (short)0 : (short)1;
-
-            // ===== 3. 下发插补数据 =====
-            Create_xyz();
-            ret = card.GA_CrdClear(1, 0);
-            int segNum = 0;
-
-            card.GA_AxisOn(1);
-            card.GA_AxisOn(2);
-
-            int xpos = (int)MmConvertPulse(endPt.X); // 终点坐标（绝对）
-            int ypos = (int)MmConvertPulse(endPt.Y);
-
-            // 【核心修改】：计算圆心相对于起点的偏移量
-            double centerOffsetX = xy.x - startPt.X;
-            double centerOffsetY = xy.y - startPt.Y;
-
-            int xcenter = (int)MmConvertPulse(centerOffsetX); // 相对增量
-            int ycenter = (int)MmConvertPulse(centerOffsetY);
-
-            // 准备下发指令
-            ret = card.GA_ArcXYC(1, xpos, ypos, xcenter, ycenter, circleDir, 50, 0.5, 0, 0, segNum);
-            segNum++;
-
-            if (ret != 0)
-            {
-                this.BeginInvoke(new Action(() => MessageBox.Show("圆弧指令下发失败，错误码：" + ret)));
-                return false;
-            }
-
-            ret = card.GA_CrdData(1, 0, 0);
-            ret = card.GA_CrdStart(1, 0);
-
-            return WaitCoordRunFinish(iswait);
-        }
-        (double x, double y) CalculateCircleCenter(double x1, double y1, double x2, double y2, double x3, double y3)
-        {
-            // 检查三点是否共线
-            if (Math.Abs((x2 - x1) * (y3 - y1) - (x3 - x1) * (y2 - y1)) < 1e-10)
-            {
-                throw new ArgumentException("三点共线，无法形成圆");
-            }
-
-            // 计算垂直平分线的交点（圆心）
-            double cx, cy;
-
-            if (Math.Abs(y2 - y1) < 1e-10) // P1P2水平
-            {
-                double m2 = -(x3 - x2) / (double)(y3 - y2);
-                double b2 = (y2 + y3) / 2 - m2 * (x2 + x3) / 2;
-                cx = (x1 + x2) / 2.0;
-                cy = m2 * cx + b2;
-            }
-            else if (Math.Abs(y3 - y2) < 1e-10) // P2P3水平
-            {
-                double m1 = -(x2 - x1) / (double)(y2 - y1);
-                double b1 = (y1 + y2) / 2 - m1 * (x1 + x2) / 2;
-                cx = (x2 + x3) / 2.0;
-                cy = m1 * cx + b1;
-            }
-            else
-            {
-                // 通用计算公式
-                double m1 = -(x2 - x1) / (double)(y2 - y1);
-                double m2 = -(x3 - x2) / (double)(y3 - y2);
-
-                double b1 = (y1 + y2) / 2 - m1 * (x1 + x2) / 2;
-                double b2 = (y2 + y3) / 2 - m2 * (x2 + x3) / 2;
-
-                cx = (b2 - b1) / (m1 - m2);
-                cy = m1 * cx + b1;
-            }
-
-            return (cx, cy);
-        }
-        protected double MmConvertPulse(double mm, double daocheng = 4, double perpulse = 6400)
-        {
-            double equivalent = Math.Round(daocheng / perpulse, 5); // mm/脉冲
-            return Math.Round(mm / equivalent); // 脉冲
-        }
-        /// <summary>
-        /// 等待坐标系完成 可等待
-        /// </summary>
-        /// <returns></returns>
-        private bool WaitCoordRunFinish(bool iswait)
-        {
-            int ret = 0;
-            short prun = 0;
-            int seg = 0;
-            short fifoinfo = 0;
-            if (iswait)
-            {
-                do
-                {
-                    ret = card.GA_CrdStatus(1, ref prun, ref seg, fifoinfo);
-                    Thread.Sleep(1);
-                    if (stop) return false;
-                }
-                while ((prun & MultiCardCS.MultiCardCS.CRDSYS_STATUS_FIFO_FINISH_0) != MultiCardCS.MultiCardCS.CRDSYS_STATUS_FIFO_FINISH_0);
-                return true;
-            }
-            else
-            {
-                ret = card.GA_CrdStatus(1, ref prun, ref seg, fifoinfo);
-                if ((prun & MultiCardCS.MultiCardCS.CRDSYS_STATUS_FIFO_FINISH_0) == MultiCardCS.MultiCardCS.CRDSYS_STATUS_FIFO_FINISH_0) { return true; }
-                else return false;
-            }
-        }
+        // M3d-1/M3d-2：直线、圆弧、绘制路径均已迁至 IMotionController.RunPathAsync
         //停止插补运动
         private void bt_stop_Click(object sender, EventArgs e)
         {
-            card.GA_Stop(0xFFFF, 0xFFFF);
+            try
+            {
+                if (motion != null)
+                    motion.Stop();
+            }
+            catch
+            {
+                // 与迁移前一致：停止失败不弹窗
+            }
         }
         //保存九个点
         double[] Row = new double[9];//y
@@ -993,7 +554,7 @@ namespace movecard
             double x1 = ExtractNumber(lbl_x_current_pos.Text);
             double y1 = ExtractNumber(lbl_y_current_pos.Text);
 
-            string path = Path.Combine(Application.StartupPath, "CapturePoint.bin");
+            string path = Path.Combine(WinFormsApplication.StartupPath, "CapturePoint.bin");
 
             try
             {
@@ -1022,7 +583,7 @@ namespace movecard
            
             DateTime captureTime; // 声明时间变量
 
-            string path = Path.Combine(Application.StartupPath, "CapturePoint.bin");
+            string path = Path.Combine(WinFormsApplication.StartupPath, "CapturePoint.bin");
 
             if (!File.Exists(path))
             {
@@ -1062,24 +623,11 @@ namespace movecard
             }
         }
 
-        private void point_mapping(HTuple ypos, HTuple xpos)
+        private void point_mapping(double row, double col)
         {
-            H.AffineTransPoint2d(hv_HomMat2D1, xpos, ypos, out qx, out qy);
-            //调用直线插补运动到对应的点位上去；
-            //获取当前位子
-            List<Point5D> affnic_points = new List<Point5D>();
-            //// 解析点1
-            double x1=ExtractNumber(lbl_x_current_pos.Text);
-            double y1= ExtractNumber(lbl_y_current_pos.Text);
-            Point5D p1 = new Point5D { X = x1, Y = y1 };
-            affnic_points.Add(p1);
+            MachinePoint target = calibration.Map(new ImagePoint(row, col));
 
-            // 解析点2
-            double x2 = qx.D;
-            double y2 = qy.D;
-            Point5D p2 = new Point5D { X = x2, Y = y2 };
-            affnic_points.Add(p2);
-            LineInterpolation(affnic_points,true);
+            MoveLineTo(target.X, target.Y);
         }
         //移动到拍照位置
         private void button9_Click(object sender, EventArgs e)
@@ -1096,84 +644,17 @@ namespace movecard
         //绘制图形
         private async void button10_Click(object sender, EventArgs e)
         {
-           
-
-            // 3. 后台线程逐点运动，避免卡 UI
-            await Task.Run(() =>
+            try
             {
-                HTuple hv_Row, hv_Col;
-                //HOperatorSet.ReadTuple("C:/Users/20765/Desktop/sorted_row.tup", out hv_Row);
-                //HOperatorSet.ReadTuple("C:/Users/20765/Desktop/sorted_col.tup", out hv_Col);
-                HDevelopExport leaf_xld = new HDevelopExport();
-                // 1. 只调用一次 action，保存返回的结果对象
-                var result = leaf_xld.action("C:/Users/20765/Desktop/leaf_xld.bmp.tif");
-
-                hv_Col = result.y;
-                hv_Row = result.x;
-
-
-                double[] rows = hv_Row.ToDArr();   // 行坐标（y 方向）
-                double[] cols = hv_Col.ToDArr();   // 列坐标（x 方向）
-
-                hv_Row.Dispose();
-                hv_Col.Dispose();
-
-                if (rows.Length == 0)
-                {
-                    MessageBox.Show("未检测到有效轮廓，请检查图像/阈值");
+                if (drawing == null)
                     return;
-                }
-                var path = new List<Point5D>();
-                HTuple drawqx = new HTuple(), drawqy = new HTuple();
-                for (int i = 0; i < rows.Length; i++)
-                {
-                    //H.AffineTransPoint2d(hv_HomMat2D1, xpos, ypos, out qx, out qy);
-                    H.AffineTransPoint2d(hv_HomMat2D1, cols[i], rows[i], out drawqx, out drawqy);
-                    path.Add(new Point5D { X = drawqx, Y = drawqy });
-                }// 记得先过仿射变换
-                LineInterpolationPath(path, true);
-            });
 
-        }
-        private bool LineInterpolationPath(List<Point5D> path, bool iswait = true)
-        {
-            // ===== ★ 只加这一段：进入前把状态停干净 =====
-            short st = 0, fifo = 0;
-            int sg = 0;
-            card.GA_CrdStatus(1, ref st, ref sg, fifo);
-            if (st != 0)   // 有 running 标志
-            {
-                card.GA_Stop(0x0003, 0x0003);
-                var sw = Stopwatch.StartNew();
-                while (sw.ElapsedMilliseconds < 2000)
-                {
-                    card.GA_CrdStatus(1, ref st, ref sg, fifo);
-                    if (st == 0) break;
-                    Thread.Sleep(5);
-                }
+                await Task.Run(() => drawing.DrawAsync(settings.ContourImagePath, DrawSpeed));
             }
-            // ===== 加完 =====
-
-            Create_xyz();
-            card.GA_CrdClear(1, 0);
-            int segNum = 0;
-            card.GA_AxisOn(1);
-            card.GA_AxisOn(2);
-
-            const double vel = 600, acc = 0.2;
-
-            foreach (var p in path)
+            catch (Exception ex)
             {
-                int pulse_x = (int)MmConvertPulse(p.X);
-                int pulse_y = (int)MmConvertPulse(p.Y);
-                ret = card.GA_LnXY(1, pulse_x, pulse_y, vel, acc, 0, 0, segNum);
-                if (ret != 0) return false;
-                segNum++;
+                MessageBox.Show(ex.Message);
             }
-
-            ret = card.GA_CrdData(1, 0, 0);
-            ret = card.GA_CrdStart(1, 0);
-            return WaitCoordRunFinish(iswait);
         }
         //控制轴运动九个点，获取机械坐标
         private async void button11_Click(object sender, EventArgs e)
@@ -1212,24 +693,31 @@ namespace movecard
         //以当前位置为起点运动到指定点位
         private void point_move(double x,double y)
         {
-            List<Point5D> affnic_points = new List<Point5D>();
-            //// 解析点1
+            MoveLineTo(x, y);
+        }
+
+        // 以界面显示的当前位置为起点，直线运动到目标点（与迁移前 LineInterpolation 两段下发一致）
+        private void MoveLineTo(double x, double y)
+        {
+            if (motion == null)
+                return;
+
             double x1 = ExtractNumber(lbl_x_current_pos.Text);
             double y1 = ExtractNumber(lbl_y_current_pos.Text);
-            Point5D p1 = new Point5D { X = x1, Y = y1 };
-            affnic_points.Add(p1);
 
-            // 解析点2
-            double x2 = x;
-            double y2 = y;
-            Point5D p2 = new Point5D { X = x2, Y = y2 };
-            affnic_points.Add(p2);
-            LineInterpolation(affnic_points, true);
+            var segment = new MotionSegment(
+                SegmentKind.Line,
+                new MachinePoint(x1, y1),
+                new MachinePoint(x, y));
+
+            motion.RunPathAsync(new[] { segment }, GridSpeed)
+                .GetAwaiter()
+                .GetResult();
         }
 
        
 
-        int i = 0;
+        private volatile int i = 0;
         private void save_ninepoint_Click(object sender, EventArgs e)
         {
             Sava_Point();
@@ -1270,17 +758,57 @@ namespace movecard
 
         private void read_file_Click(object sender, EventArgs e)
         {
-            H.OpenFile("C:/Users/20765/Desktop/九点标定", "input_binary", out FileHandle1);
-            H.FreadSerializedItem(FileHandle1, out SerializedItemHandle2);
-            HOperatorSet.OpenFile("C:/Users/20765/Desktop/九点标定", "input_binary",out hv_FileHandle1);
-            hv_SerializedItemHandle2.Dispose();
-            HOperatorSet.FreadSerializedItem(hv_FileHandle1, out hv_SerializedItemHandle2);
-            hv_HomMat2D1.Dispose();
-            HOperatorSet.DeserializeHomMat2d(hv_SerializedItemHandle2, out hv_HomMat2D1);
-            HOperatorSet.CloseFile(hv_FileHandle1);
-            if(hv_HomMat2D1 != null)
+            try
             {
+                if (legacyCalibrationStore == null)
+                    return;
+
+                calibration.Adopt(legacyCalibrationStore.Load());
                 MessageBox.Show("反射关系读取成功");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("读取失败：" + ex.Message);
+            }
+        }
+
+        /// <summary>方案 A：导入 9 个像素点（每行 row,col），与已记录的机械点配对求解并保存 JSON。</summary>
+        private void solve_calibration_Click(object sender, EventArgs e)
+        {
+            if (calibrationImport == null)
+                return;
+
+            if (i < 9)
+            {
+                MessageBox.Show("请先完成九点取点（当前 " + i + "/9）", "提示");
+                return;
+            }
+
+            using (var dialog = new OpenFileDialog())
+            {
+                dialog.Title = "选择 9 个像素点文件（每行 row,col，顺序与取点顺序一致）";
+                dialog.Filter = "像素点文件 (*.csv;*.txt)|*.csv;*.txt|所有文件 (*.*)|*.*";
+
+                if (dialog.ShowDialog() != DialogResult.OK)
+                    return;
+
+                var machinePoints = new List<MachinePoint>(9);
+                for (int k = 0; k < 9; k++)
+                {
+                    machinePoints.Add(new MachinePoint(Row[k], Col[k]));
+                }
+
+                try
+                {
+                    CalibrationData data = calibrationImport.SolveFromFile(dialog.FileName, machinePoints);
+                    MessageBox.Show(
+                        "标定完成\n残差 RMS：" + data.RmsErrorMm.ToString("F4") + " mm\n已保存 calibration.json",
+                        "提示");
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("标定失败：" + ex.Message, "错误");
+                }
             }
         }
     }

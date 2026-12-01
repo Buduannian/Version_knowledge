@@ -1,0 +1,4 @@
+安装完成后把Cracked文件夹里的vspdconfig.exe和vspdctl.dll复制到安装目录后就可完成汉化破解。
+
+
+C:\Program Files (x86)\Eltima Software\Virtual Serial Port Driver 6.9

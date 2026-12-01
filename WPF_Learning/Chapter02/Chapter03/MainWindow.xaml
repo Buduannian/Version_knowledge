@@ -1,0 +1,30 @@
+﻿<Window x:Class="Chapter03.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Chapter03"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800">
+    <Grid Height="300">
+        <!--定义行-->
+        <Grid.RowDefinitions>
+            <!--定义两行 第一行占三分之二的高度  第二行占三分之一-->
+            <RowDefinition Height="2*"></RowDefinition>
+            <RowDefinition Height="1*"></RowDefinition>
+        </Grid.RowDefinitions>
+        
+        <!--定义列-->
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition></ColumnDefinition>
+            <ColumnDefinition></ColumnDefinition>
+        </Grid.ColumnDefinitions>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               
+        <!--在第一行定义一个按钮-->
+        <Button Grid.Row="0" Height="20" Width="100">不断1</Button>
+        <!--存放图片-->
+        <!--<Image Source="/images/b_05148cb00e22feb940e538e653128fa8.png"></Image>-->
+        <Button Grid.Row="0" Grid.Column="1" Height="20" Width="100">不断2</Button>
+        <Button Grid.Row="1" Grid.Column="0" Height="20" Width="100">不断3</Button>
+        <Button Grid.Row="1" Grid.Column="1" Height="20" Width="100">不断4</Button>
+    </Grid>
+</Window>

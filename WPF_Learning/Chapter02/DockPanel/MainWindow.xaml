@@ -1,0 +1,17 @@
+﻿<Window x:Class="DockPanel.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:DockPanel"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800">
+    <!--停靠面板  lastchillfill最后一个空间是否填充满，默认是填充满的-->
+    <DockPanel LastChildFill="True">
+        <Button Height="20" DockPanel.Dock="Top">上</Button>
+        <Button Height="20" DockPanel.Dock="Bottom">下</Button>
+        <Button Width="20" DockPanel.Dock="Left">左</Button>
+        <Button Width="20" DockPanel.Dock="Right">右</Button>
+        <Button >中间</Button>
+    </DockPanel>
+</Window>

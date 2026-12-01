@@ -1,0 +1,18 @@
+﻿<Window x:Class="CheckBoxControls.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:CheckBoxControls"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800">
+    <StackPanel>
+        <ListBox x:Name="lst" CheckBox.Click="lst_Click" SelectionChanged="lst_Click">
+            <CheckBox>中国</CheckBox>
+            <CheckBox>美国</CheckBox>
+            <CheckBox>西班牙</CheckBox>
+        </ListBox>
+        <TextBlock x:Name="txtInfo"></TextBlock>
+        <Button Width="150" Click="Button_Click">获取所有已经选择的内容</Button>
+    </StackPanel>
+</Window>

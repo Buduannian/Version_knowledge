@@ -75,6 +75,7 @@
             this.button9 = new System.Windows.Forms.Button();
             this.button10 = new System.Windows.Forms.Button();
             this.button11 = new System.Windows.Forms.Button();
+            this.solve_calibration = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
             this.SuspendLayout();
             // 
@@ -527,12 +528,23 @@
             this.button11.Text = "获取机械坐标";
             this.button11.UseVisualStyleBackColor = true;
             this.button11.Click += new System.EventHandler(this.button11_Click);
-            // 
+            //
+            // solve_calibration
+            //
+            this.solve_calibration.Location = new System.Drawing.Point(12, 350);
+            this.solve_calibration.Name = "solve_calibration";
+            this.solve_calibration.Size = new System.Drawing.Size(176, 38);
+            this.solve_calibration.TabIndex = 55;
+            this.solve_calibration.Text = "导入像素点并求解";
+            this.solve_calibration.UseVisualStyleBackColor = true;
+            this.solve_calibration.Click += new System.EventHandler(this.solve_calibration_Click);
+            //
             // Form1
-            // 
+            //
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1046, 621);
+            this.Controls.Add(this.solve_calibration);
             this.Controls.Add(this.button11);
             this.Controls.Add(this.button10);
             this.Controls.Add(this.button9);
@@ -628,6 +640,7 @@
         private System.Windows.Forms.Button button9;
         private System.Windows.Forms.Button button10;
         private System.Windows.Forms.Button button11;
+        private System.Windows.Forms.Button solve_calibration;
     }
 }
 

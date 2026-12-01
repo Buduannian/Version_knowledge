@@ -1,0 +1,27 @@
+<Solution>
+  <Folder Name="/1.视图和试图模型/">
+    <Project Path="Platfrom/Platfrom.csproj" />
+  </Folder>
+  <Folder Name="/2.业务模型/">
+    <Project Path="Paltfrom.Models/Paltfrom.Models.csproj" />
+  </Folder>
+  <Folder Name="/3.公共资源(样式，图片，字体等)/">
+    <Project Path="Platform.CommonResource/Platform.CommonResource.csproj" />
+  </Folder>
+  <Folder Name="/4.数据访问(访问数据库，访问PLC)/">
+    <Project Path="Platform.DBAccess/Platform.DBAccess.csproj" />
+    <Project Path="Platform.DeviceAccess/Platform.DeviceAccess.csproj" />
+  </Folder>
+  <Folder Name="/5.数据实体/">
+    <Project Path="Platfrom.DataEntities/Platfrom.DataEntities.csproj" />
+  </Folder>
+  <Folder Name="/6.帮助项目/">
+    <Project Path="Paltfrom.Helper/Paltfrom.Helper.csproj" />
+  </Folder>
+  <Folder Name="/7.转换器/">
+    <Project Path="Platform.Converter/Platform.Converter.csproj" />
+  </Folder>
+  <Folder Name="/8.组件开发/">
+    <Project Path="Platform.Components/Platform.Components.csproj" />
+  </Folder>
+</Solution>

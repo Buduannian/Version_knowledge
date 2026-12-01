@@ -1,0 +1,2 @@
+ws:test.mosquitto.org 8080
+tcp:test.mosquitto.org 1883

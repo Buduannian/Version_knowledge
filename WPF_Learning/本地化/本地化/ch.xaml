@@ -1,0 +1,7 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime" >
+    <sys:String x:Key="str">我爱你</sys:String>
+    <sys:String x:Key="strChange">切换</sys:String>
+    
+</ResourceDictionary>

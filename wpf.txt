@@ -1,0 +1,38 @@
+布局控件
+🗺️ WPF布局面板全景图
+WPF的布局面板可以按排版方式分为以下几类：
+
+分组	排版方式	包含控件
+网格类	按行、列精确放置	Grid、UniformGrid、GridSplitter
+流式类	沿一个方向流式排列	StackPanel、WrapPanel
+停靠/定位类	靠边停靠或绝对坐标定位	DockPanel、Canvas
+装饰类	套在外层做美化，本身非布局	Border
+
+
+1. 隧道事件（Tunneling）
+传播方向：从根元素 → 目标元素
+
+一般以 Preview 开头，例如：
+
+PreviewMouseDown
+
+PreviewKeyDown
+
+特点：先发生，适合在事件到达具体控件之前做预处理、拦截。
+
+例如点击按钮时，先触发父容器的 PreviewMouseDown，再一路传到按钮。
+
+2. 冒泡事件（Bubbling）
+传播方向：目标元素 → 根元素
+
+常见事件大多默认是冒泡事件，例如：
+
+MouseDown
+
+KeyDown
+
+Click
+
+特点：后发生，适合让父容器统一处理子控件事件。
+
+例如点击按钮时，按钮先触发 MouseDown，然后向上冒泡到父容器。

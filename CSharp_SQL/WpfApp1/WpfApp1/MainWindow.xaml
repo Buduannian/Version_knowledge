@@ -1,0 +1,23 @@
+﻿<Window x:Class="WpfApp1.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:WpfApp1"
+        
+        WindowStartupLocation="CenterScreen"
+        mc:Ignorable="d"
+        SizeToContent="Manual"
+        Topmost="True"
+        Icon="/images/b_05148cb00e22feb940e538e653128fa8..png"
+        Title="MainWindow" Height="600" Width="1000" MaxHeight="500" MaxWidth="1000">
+    <!--WindowStartupLocation="CenterScreen"   设置窗口的启动位置
+     Icon="/images/b_05148cb00e22feb940e538e653128fa8.jpg"  设置图标
+    SizeToContent="Height"  高跟着内容走
+    MaxHeight="500" MaxWidth="1000" 窗体最大可以拉伸的大小
+    Topmost="True"  默认主窗口显示在最前面
+    -->
+    <Grid>
+        <Button Content="打开新窗口" Click="btn_Click"  Height="20" Width="100" x:Name="btn"></Button>
+    </Grid>
+</Window>

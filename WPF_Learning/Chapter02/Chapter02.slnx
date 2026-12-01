@@ -1,0 +1,12 @@
+<Solution>
+  <Project Path="Canvas/Canvas.csproj" Id="458190db-9ae5-4cde-b4a1-5f94fb0f394b" />
+  <Project Path="Chapter02/Chapter02.csproj" />
+  <Project Path="Chapter03/Chapter03.csproj" />
+  <Project Path="Chapter04/Chapter04.csproj" />
+  <Project Path="Chapter05/Chapter05.csproj" Id="0b61dbb1-1116-434f-92b8-439c512a953d" />
+  <Project Path="Chapter09/Chapter09.csproj" Id="37a8ab9f-a84c-479d-8667-4e202a2c4413" />
+  <Project Path="Chapter10/Chapter10.csproj" Id="24040770-ab5c-4c38-982b-1847342a2397" />
+  <Project Path="Chpater07/Chpater07.csproj" Id="451f667b-5799-4a70-9090-989915c86ed8" />
+  <Project Path="DockPanel/DockPanel.csproj" Id="961d93bc-186d-4833-967c-87a2d7876238" />
+  <Project Path="uniformGrid/uniformGrid.csproj" Id="242a34c2-3399-4adb-87cc-a0aa9898661d" />
+</Solution>

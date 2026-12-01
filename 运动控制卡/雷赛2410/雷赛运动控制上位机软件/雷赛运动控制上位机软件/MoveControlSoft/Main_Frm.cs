@@ -93,32 +93,7 @@ namespace MoveControlSoft
                 }                  
             }
         }
-        //监控IO点 包括正负限位 原点 报警点
-        private void MonitorIO(object obj)
-        {
-            if (!move.isConnect) return;
-            while(move.isConnect)
-            {
-                x_pel.State=  move.IsAtPel("X0")?UILightState.On:UILightState.Off;
-                x_nel.State = move.IsAtNel("X0") ? UILightState.On : UILightState.Off;
-                x_org.State = move.IsAtHome("X0") ? UILightState.On : UILightState.Off;
-                y_pel.State = move.IsAtPel("Y1") ? UILightState.On : UILightState.Off;
-                y_nel.State = move.IsAtNel("Y1") ? UILightState.On : UILightState.Off;
-                y_org.State = move.IsAtHome("Y1") ? UILightState.On : UILightState.Off;
-                z_pel.State = move.IsAtPel("Z2") ? UILightState.On : UILightState.Off;
-                z_nel.State = move.IsAtNel("Z2") ? UILightState.On : UILightState.Off;
-                z_org.State = move.IsAtHome("Z2") ? UILightState.On : UILightState.Off;
 
-                //监控当前坐标与当前速度
-                x_point.Text = move.GetCurPos("X0").ToString();
-                y_point.Text= move.GetCurPos("Y1").ToString();
-                z_point.Text = move.GetCurPos("Z2").ToString();
-
-                x_speed.Text = move.GetCurSpeed("X0").ToString();
-                y_speed.Text = move.GetCurSpeed("Y1").ToString();
-                z_speed.Text = move.GetCurSpeed("Z2").ToString();
-            }
-        }
         private void IsEnabled(bool enabled)//改变控件的使能状态
         {
             bt_left.Enabled = bt_right.Enabled = bt_down.Enabled = bt_top.Enabled = bt_z_down.Enabled

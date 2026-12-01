@@ -1,0 +1,22 @@
+﻿<Window x:Class="命令.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:命令"
+        xmlns:cmd="clr-namespace:命令.Commands"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800">
+    <!--建立绑定关系-->
+    <!--<Window.CommandBindings>
+        <CommandBinding Command="cmd:CustCmdByRouteCmd.Query" Executed="CommandBinding_Executed"></CommandBinding>
+    </Window.CommandBindings>-->
+    
+    <!--//完全自定命令，用资源的方式进行引用-->
+    <Window.Resources>
+        <cmd:ActionCommad x:Key="custcmd"></cmd:ActionCommad>
+    </Window.Resources>
+    <Grid>
+        <Button Command="{StaticResource custcmd}" CommandParameter="buduan" Width=" 110" Height="50">自定义命令</Button>
+    </Grid>
+</Window>

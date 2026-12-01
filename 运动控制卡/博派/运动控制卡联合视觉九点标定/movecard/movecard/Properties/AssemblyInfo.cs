@@ -19,6 +19,9 @@ using System.Runtime.InteropServices;
 //请将此类型的 ComVisible 特性设置为 true。
 [assembly: ComVisible(false)]
 
+// 测试工程可访问 internal 适配器（CardCommandQueue 等）
+[assembly: InternalsVisibleTo("MoveCard.Tests")]
+
 // 如果此项目向 COM 公开，则下列 GUID 用于类型库的 ID
 [assembly: Guid("44a108e4-db00-4a61-add0-3342e54de875")]
 

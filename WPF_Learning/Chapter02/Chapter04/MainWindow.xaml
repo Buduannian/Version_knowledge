@@ -1,0 +1,26 @@
+﻿<Window x:Class="Chapter04.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Chapter04"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800">
+    <Grid>
+        <!--定义列-->
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1*"></ColumnDefinition>
+            <ColumnDefinition Width="auto"></ColumnDefinition>
+            <ColumnDefinition Width="2*"></ColumnDefinition>
+        </Grid.ColumnDefinitions>
+        
+        <!--定义一个内容控件-->
+        <TextBlock Background="Red" Foreground="Wheat" FontSize="20" TextWrapping="Wrap"
+                   Grid.Column="0">那次我去机票钱去v签批我v发你脾气我服务器佩服你服务器品覅请问麻烦我覅全物品你飞牛网为侨服务佩服你</TextBlock>
+        <!--分割线-->
+        <GridSplitter   Grid.Column="1" HorizontalAlignment="Center" Width="5" ShowsPreview="True"></GridSplitter>
+        <TextBlock Background="Blue" Foreground="Wheat" FontSize="20" TextWrapping="Wrap"
+            Grid.Column="2">那次我去机票钱去v签批我v发你脾气我服务器佩服你服务器品覅请问麻烦我覅全物品你飞牛网为侨服务佩服你</TextBlock>
+        
+    </Grid>
+</Window>

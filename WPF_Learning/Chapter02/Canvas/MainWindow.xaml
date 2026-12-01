@@ -1,0 +1,18 @@
+﻿<Window x:Class="Canvas.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Canvas"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800">
+    <!--画布  根据坐标来的，没有指定坐标，默认是原点 看下的图层大，最后一个的优先级高一带你-->
+    <Canvas>
+        <Button Height="30" Canvas.Top="20" Width="100">buduan</Button>
+        <Button Height="30" Canvas.Bottom="20" Width="100" >buduan1</Button>
+        <Button Height="30" Canvas.Left="20" Width="100">buduan2</Button>
+        <Button Height="30" Canvas.Right="20" Width="100">buduan3</Button>
+        <!--按坐标的方式，就是离上，左边的距离-->
+        <Button Height="30" Canvas.Top="200" Canvas.Left="200" Width="100">buduan4</Button>
+    </Canvas>
+</Window>

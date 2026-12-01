@@ -1,0 +1,25 @@
+﻿<Window x:Class="Button事件.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Button事件"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800">
+    <StackPanel>
+        <!--都在同一个上级，单选框默认就是互斥的-->
+        <StackPanel x:Name="spCountry">
+            <RadioButton>中国</RadioButton>
+            <RadioButton>美国</RadioButton>
+            <RadioButton>俄罗斯</RadioButton>
+        </StackPanel>
+
+        <StackPanel x:Name="spSex" RadioButton.Checked="spSex_Checked">
+            <RadioButton GroupName="sex" Margin="0,10,0,0" Checked="RadioButton_Checked">男</RadioButton>
+            <RadioButton GroupName="sex" >女</RadioButton>
+        </StackPanel>
+
+        <Button Width="150" Click="Button_Click">获取国家和性别</Button>
+        
+    </StackPanel>
+</Window>

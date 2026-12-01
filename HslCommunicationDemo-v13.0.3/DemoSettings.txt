@@ -1,0 +1,19 @@
+﻿{
+  "ShowDeviceList": false,
+  "NewVersionIngored": false,
+  "Location": "-1,-1",
+  "Size": "800,600",
+  "ConfirmCloseWindow": false,
+  "PenelSizeFixed": false,
+  "TopMost": false,
+  "ShowTimeOfMilliseconds": false,
+  "WriteSuccessNotShowWindow": false,
+  "UploadDeviceName": "",
+  "UploadDeviceContact": "",
+  "RenderListMode": 0,
+  "TimerReadWriteFailedContinue": false,
+  "BoolResultRender01": false,
+  "AutoStartAiServer": false,
+  "AiServerUrl": "",
+  "AllowRemoteWriteAiServer": false
+}

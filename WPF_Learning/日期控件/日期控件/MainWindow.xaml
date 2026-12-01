@@ -1,0 +1,15 @@
+﻿<Window x:Class="日期控件.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:日期控件"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800">
+    <StackPanel>
+        <!--日历控件-->
+        <Calendar DisplayDateStart="2002-11-25" DisplayDateEnd="2002-11-30"></Calendar>
+        <!--日期控件-->
+        <DatePicker Width="200" DisplayDateStart="2002-11-25" DisplayDateEnd="2002-11-30"></DatePicker>
+    </StackPanel>
+</Window>

@@ -1,0 +1,14 @@
+﻿<Window x:Class="绑定到非元素对象.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:绑定到非元素对象"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800">
+    <Grid Background="Red">
+        <!--上一级元素，绑定背景元素，按照查祖宗的方式往上查找，查找的类型是window类型的控件-->
+        <TextBlock Height="50" Width=" 100" 
+                   Background="{Binding Path=Background,RelativeSource={RelativeSource Mode=FindAncestor,AncestorType=Window}}"></TextBlock>
+    </Grid>
+</Window>
